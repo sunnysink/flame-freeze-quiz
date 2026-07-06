@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Flame Freeze? | Soul-Forged Founders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B2422;
+    --bg-2: #071715;
+    --bg-3: #051211;
+    --ink: #EFE2CE;
+    --ink-soft: rgba(239,226,206,0.72);
+    --ink-faint: rgba(239,226,206,0.5);
+    --ink-dark: #1a2422;
+    --ember: #C8793E;
+    --copper: #B89156;
+    --gold: #B89156;
+    --ember-glow: #D68847;
+    --forest: #596248;
+    --plum: #4A2B43;
+    --mauve: #8C6B70;
+    --cream: #F5EDD8;
+    --cream-2: #FBF6E6;
+    --border: rgba(184,145,86,0.20);
+    --border-strong: rgba(184,145,86,0.40);
+    --card: rgba(11,36,34,0.72);
+    --card-plum: rgba(45,25,40,0.72);
+    --holo: linear-gradient(135deg, #B89156 0%, #C8793E 45%, #EFE2CE 100%);
+    --holo-2: linear-gradient(135deg, #D68847, #C8793E, #B89156);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Hanken Grotesk', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(200,121,62,0.08) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 0%, rgba(74,43,67,0.44) 0%, transparent 50%),
+      radial-gradient(ellipse at 40% 5%, rgba(140,107,112,0.20) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(184,145,86,0.14) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(140,107,112,0.28) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .quiz-container {
+    max-width: 640px;
+    width: 100%;
+  }
+
+  /* ---- SCREEN: INTRO ---- */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.5s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .intro-card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+  }
+
+  .quiz-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 1.25rem;
+  }
+
+  .quiz-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 2.4rem;
+    line-height: 1.15;
+    background: var(--holo);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-subtitle {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 2.25rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--holo-2);
+    color: var(--bg-2);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    padding: 0.85rem 2rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(200,121,62,0.3);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ---- SCREEN: QUESTION ---- */
+  .question-card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(184,145,86,0.12);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--holo-2);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .question-counter {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mauve);
+    margin-bottom: 1.5rem;
+  }
+
+  .question-text {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-style: italic;
+    font-size: 1.35rem;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 2rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--ember);
+  }
+
+  .answer-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .answer-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    background: rgba(11,36,34,0.5);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: left;
+  }
+
+  .answer-btn:hover {
+    background: var(--card-plum);
+    border-color: var(--border-strong);
+  }
+
+  .answer-btn.selected {
+    background: var(--card-plum);
+    border-color: var(--ember);
+    box-shadow: 0 0 12px rgba(200,121,62,0.15);
+  }
+
+  .answer-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--mauve);
+    flex-shrink: 0;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .answer-btn.selected .answer-dot {
+    border-color: var(--ember);
+    background: var(--ember);
+    box-shadow: 0 0 8px rgba(200,121,62,0.4);
+  }
+
+  .answer-btn.selected .answer-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--bg-2);
+  }
+
+  .answer-label {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    transition: color 0.25s;
+  }
+
+  .answer-btn.selected .answer-label { color: var(--ink); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.75rem;
+  }
+
+  .btn-back {
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 0.5rem 0;
+    transition: color 0.2s;
+  }
+
+  .btn-back:hover { color: var(--ink-soft); }
+
+  .btn-next {
+    background: var(--holo-2);
+    color: var(--bg-2);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    padding: 0.7rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .btn-next.enabled {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .btn-next.enabled:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(200,121,62,0.3);
+  }
+
+  /* ---- SCREEN: RESULT ---- */
+  .result-card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+
+  .result-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mauve);
+    margin-bottom: 0.75rem;
+  }
+
+  .result-name {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 2rem;
+    background: var(--holo);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .result-description {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+    text-align: left;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .action-card {
+    background: var(--card-plum);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(200,121,62,0.25);
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .action-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 0.75rem;
+  }
+
+  .action-text {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--border-strong);
+    margin: 2rem auto;
+  }
+
+  .cta-section {
+    text-align: center;
+  }
+
+  .cta-text {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--holo-2);
+    color: var(--bg-2);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    padding: 0.85rem 2rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(200,121,62,0.3);
+  }
+
+  .retake-link {
+    display: block;
+    margin-top: 1.25rem;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    cursor: pointer;
+    background: none;
+    border: none;
+    transition: color 0.2s;
+  }
+
+  .retake-link:hover { color: var(--ink-soft); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 640px) {
+    .intro-card, .question-card, .result-card {
+      padding: 2rem 1.25rem;
+    }
+    .quiz-title { font-size: 1.9rem; }
+    .question-text { font-size: 1.15rem; }
+    .result-name { font-size: 1.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="app">
+  <div class="quiz-container">
+
+    <!-- INTRO -->
+    <div class="screen active" id="screen-intro">
+      <div class="intro-card">
+        <div class="quiz-eyebrow">Soul-Forged Founders</div>
+        <h1 class="quiz-title">What's Your Flame Freeze?</h1>
+        <p class="quiz-subtitle">
+          You defined your method. You know exactly what you do. And you still can't sell it.
+          That gap has a name. This quiz finds yours in under two minutes.
+        </p>
+        <button class="btn-primary" onclick="startQuiz()">
+          Find Your Freeze
+          <span style="font-size:1.1em">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- QUESTION -->
+    <div class="screen" id="screen-question">
+      <div class="question-card">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="question-counter" id="question-counter"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="answer-options" id="answer-options"></div>
+        <div class="nav-row">
+          <button class="btn-back" id="btn-back" onclick="prevQuestion()">← Back</button>
+          <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="screen" id="screen-result">
+      <div class="result-card">
+        <div class="result-eyebrow">Your Flame Freeze</div>
+        <div class="result-name" id="result-name"></div>
+        <div class="result-description" id="result-description"></div>
+        <div class="action-card">
+          <div class="action-eyebrow">🔥 Your First Move</div>
+          <div class="action-text" id="action-text"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="cta-section">
+          <p class="cta-text">
+            You don't need one more thing to learn. You need the freeze named and one action taken against it while it still feels dangerous. Soul-Forged Founders is where spiritual business owners figure out their next step, next build, next strategy together.
+          </p>
+          <a class="btn-cta" href="https://www.skool.com/soul-forged-founders" target="_blank" rel="noopener">
+            Join Soul-Forged Founders
+            <span style="font-size:1.1em">→</span>
+          </a>
+          <button class="retake-link" onclick="retakeQuiz()">Retake the quiz</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ---- DATA ----
+  const questions = [
+    {
+      text: '"I know exactly what I do. But the second someone asks what I promise, the words fall apart."',
+      key: 'promise',
+      answers: [
+        { label: 'That sentence just punched me in the chest.', score: 3 },
+        { label: 'I feel this sometimes, depending on who\'s asking.', score: 1 },
+        { label: 'I can articulate my promise clearly.', score: 0 }
+      ]
+    },
+    {
+      text: '"I know AI could save me hours every week. I still won\'t open the chat window."',
+      key: 'ai',
+      answers: [
+        { label: 'I would rather hand-write 47 captions than use AI.', score: 3 },
+        { label: 'I\'ve tried it but it feels off for my work.', score: 1 },
+        { label: 'I\'m already using AI regularly.', score: 0 }
+      ]
+    },
+    {
+      text: '"Nobody in my physical world understands what I actually do for a living."',
+      key: 'isolation',
+      answers: [
+        { label: 'My neighbor thinks I read palms at the county fair.', score: 3 },
+        { label: 'A few people get it. Most don\'t.', score: 1 },
+        { label: 'I have peers who speak my language locally.', score: 0 }
+      ]
+    },
+    {
+      text: '"I\'m drowning in the logistics of becoming who I\'m becoming."',
+      key: 'logistics',
+      answers: [
+        { label: 'New offer, new tech, new systems... it\'s eating me alive.', score: 3 },
+        { label: 'Some of the transition stuff overwhelms me.', score: 1 },
+        { label: 'I have my systems handled.', score: 0 }
+      ]
+    },
+    {
+      text: '"I will do the session. I will get the result. The moment money enters the conversation, my throat closes."',
+      key: 'pricing',
+      answers: [
+        { label: 'I\'d rather work for free than name a price out loud.', score: 3 },
+        { label: 'Pricing conversations are uncomfortable but I push through.', score: 1 },
+        { label: 'I\'m confident naming my price.', score: 0 }
+      ]
+    },
+    {
+      text: '"I found three accounts doing something similar and now my whole method feels like a photocopy."',
+      key: 'comparison',
+      answers: [
+        { label: 'Why would anyone pick me when someone else already does this?', score: 3 },
+        { label: 'I notice the comparison creep but can usually shake it.', score: 1 },
+        { label: 'I know what makes my approach different.', score: 0 }
+      ]
+    },
+    {
+      text: '"The offer exists. The page is done. I have everything ready. I still haven\'t hit post."',
+      key: 'visibility',
+      answers: [
+        { label: 'I\'m "waiting for the right time" and we both know what that means.', score: 3 },
+        { label: 'I post, but I delay more than I should.', score: 1 },
+        { label: 'I show up consistently and publicly.', score: 0 }
+      ]
+    },
+    {
+      text: '"I need one more certification before I\'m allowed to charge for this."',
+      key: 'student',
+      answers: [
+        { label: 'I keep credentialing because selling still feels premature.', score: 3 },
+        { label: 'I\'ve thought about getting another cert "just in case."', score: 1 },
+        { label: 'I trust my existing training and experience.', score: 0 }
+      ]
+    },
+    {
+      text: '"What if they buy it... and it doesn\'t work?"',
+      key: 'responsibility',
+      answers: [
+        { label: 'I trust my method in practice. I don\'t trust it with a receipt attached.', score: 3 },
+        { label: 'The fear shows up but it doesn\'t stop me.', score: 1 },
+        { label: 'I stand behind my work confidently.', score: 0 }
+      ]
+    }
+  ];
+
+  const results = {
+    promise: {
+      name: 'Promise Paralysis',
+      description: 'Your method is real. Your clients get results. But the moment money\'s on the line, the words won\'t come out clean. You can explain your process for days, but you can\'t land on a promise that feels honest and sellable at the same time. It\'s not a language problem. It\'s your nervous system registering that a promise with a price tag attached is a ledge.',
+      action: 'Write down what happens for your client in the first session only. Not the whole transformation. Not the six-month arc. Just the next step they walk away with. A session sells the next step, not the destination. When the container matches the promise, the freeze releases.'
+    },
+    ai: {
+      name: 'AI Allergy',
+      description: 'You know AI could save you hours every single week. You know avoiding it is costing you. And you still won\'t open the chat window. This isn\'t a tech literacy issue. Something about the tool itself triggers resistance in your body, and that resistance is running the show while you hand-write every caption, email, and sales page the hard way.',
+      action: 'Open one chat window. Not to create content. Not to write a sales page. Just to talk about the resistance itself. Treat it as a sounding board, not a machine. Ask it one question about the thing that makes you avoid it. Take one action from that conversation. That\'s the whole move.'
+    },
+    isolation: {
+      name: 'Geographic Isolation',
+      description: 'The work is real. The results are real. But nobody in your physical world has any idea what you actually do. Your family asks when you\'re getting a real job. Your friends nod politely. You have zero local mirrors reflecting the legitimacy of what you\'ve built, and that absence of recognition is eroding your certainty from the outside in.',
+      action: 'Join one online community of spiritual business owners who speak your language this week. Not to network. Not to sell. To be in a room where your work is normal. Stop waiting for your neighborhood to understand what you do. Find the people who already do.'
+    },
+    logistics: {
+      name: 'Logistics Overwhelm',
+      description: 'You\'re in the Shift. New offer, new tech, new systems, new identity, new everything. And the sheer volume of logistical change required to become who you\'re becoming is eating you alive. The transition itself has become a full-time job stacked on top of the actual work. You\'re not stuck. You\'re buried.',
+      action: 'Pick one system to set up this week. Not all of them. Not the full tech stack. Just the one that will stop the most bleeding right now. Finish it. Then pick the next one. The Shift doesn\'t need to happen simultaneously. It needs to happen sequentially.'
+    },
+    pricing: {
+      name: 'Pricing Fear',
+      description: 'You\'ll do the session. You\'ll get the result. You might even over-deliver to the point of exhaustion. But the moment the conversation turns to money, something in your body shuts down. It\'s not that you don\'t know your worth intellectually. It\'s that your nervous system treats naming a price as an act of exposure, and it will do anything to keep you off that ledge.',
+      action: 'Name your price out loud to yourself, three times, at full volume. Then tell one real person. Not a potential client. A friend who will hold it without flinching. The freeze breaks when the words exist outside your head.'
+    },
+    comparison: {
+      name: 'Comparison Paralysis',
+      description: 'You found three accounts that look similar and now your whole method feels like a photocopy. It doesn\'t matter that your approach is genuinely different. The comparison spiral has already rewritten the story: someone else got there first, and yours is redundant. This is comparison dressed as market research, and it\'s one of the most effective freeze disguises there is.',
+      action: 'Write down three things you do differently from the account you\'re comparing yourself to. Not better. Different. Your method exists because of your specific combination of experience, modality, and perspective. Name that combination on paper. Comparison can\'t survive specificity.'
+    },
+    visibility: {
+      name: 'Visibility Avoidance',
+      description: 'Everything is ready. The offer is built. The page is done. The copy is written. And you still won\'t hit post. You keep calling it "waiting for the right time" or "polishing," but you know what it is. Visibility avoidance in a very convincing costume. The work behind the curtain is pristine. The curtain stays closed.',
+      action: 'Hit post on the thing that\'s been sitting in your drafts. Today. Not tomorrow, not after one more edit, not when you "feel ready." The freeze breaks at the moment of action, not the moment of readiness. Post it and let your nervous system catch up.'
+    },
+    student: {
+      name: 'Perpetual Student',
+      description: 'Another training. Another certification. Another course that will finally give you permission to charge for what you already know how to do. The studying isn\'t the problem. The problem is that the studying has become a socially acceptable way to avoid selling. You keep credentialing because charging still feels premature, even though you\'ve been doing this work for years.',
+      action: 'Count your certifications. Now count your paying clients. Let those two numbers sit next to each other and have a conversation. If the first number is bigger, the freeze is running the show. The next cert won\'t fix it. The next client will.'
+    },
+    responsibility: {
+      name: 'Responsibility Freeze',
+      description: 'You trust your method when there\'s no money involved. The moment a receipt gets attached, something shifts. What if they buy it and it doesn\'t work? What if you can\'t replicate the result? The fear isn\'t about competence. It\'s about consequence. Your nervous system has decided that selling your work is a promise you might not be able to keep.',
+      action: 'Think about the last client who got a result with your work. Write down exactly what they said. The evidence of your method already exists. That receipt is already out there. Your job isn\'t to guarantee outcomes. It\'s to deliver the method that has already proven itself.'
+    },
+    multifreeze: {
+      name: 'The Full Freeze',
+      description: 'Every single symptom hit. That\'s not nine separate problems. That\'s one deep freeze wearing nine masks. When everything resonates at maximum, the issue isn\'t any individual symptom. It\'s the nervous system itself treating the entire act of selling as dangerous. Your method is ready. Your body hasn\'t caught up to that truth yet.',
+      action: 'Pick the one symptom from this list that showed up first in your business. Not the loudest one right now. The oldest one. That\'s the root freeze. The others are downstream. Name that one out loud, take one small action against it this week, and watch how many of the others soften when the root starts to move.'
+    },
+    nofreeze: {
+      name: 'No Freeze Detected',
+      description: 'None of the nine symptoms landed. That means one of two things: you\'ve already moved through the Flame phase and these freezes are behind you, or the freeze you\'re carrying isn\'t on this list yet. Either way, the Flame Freeze as defined here isn\'t your current block.',
+      action: 'If you\'re still not selling the way you want to, the block might live somewhere outside the Flame phase entirely. Bring the question to the community. Sometimes the most useful diagnosis comes from someone who\'s been exactly where you are.'
+    }
+  };
+
+  // ---- STATE ----
+  let currentQuestion = 0;
+  let answers = {};
+
+  // ---- PARTICLES ----
+  function createParticles() {
+    const container = document.getElementById('particles');
+    const colors = ['#D68847', '#B89156', '#C8793E', '#8C6B70'];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 3 + 1.5;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      p.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        left: ${Math.random() * 100}%;
+        bottom: -10px;
+        background: ${color};
+        box-shadow: 0 0 ${size * 3}px ${color};
+        animation-duration: ${Math.random() * 8 + 10}s;
+        animation-delay: ${Math.random() * 10}s;
+      `;
+      container.appendChild(p);
+    }
+  }
+
+  // ---- NAVIGATION ----
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startQuiz() {
+    currentQuestion = 0;
+    answers = {};
+    showScreen('screen-question');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentQuestion];
+    const total = questions.length;
+
+    document.getElementById('progress-fill').style.width = `${((currentQuestion + 1) / total) * 100}%`;
+    document.getElementById('question-counter').textContent = `Question ${currentQuestion + 1} of ${total}`;
+    document.getElementById('question-text').textContent = q.text;
+
+    const optionsEl = document.getElementById('answer-options');
+    optionsEl.innerHTML = '';
+
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn' + (answers[q.key] === i ? ' selected' : '');
+      btn.innerHTML = `
+        <span class="answer-dot"></span>
+        <span class="answer-label">${a.label}</span>
+      `;
+      btn.onclick = () => selectAnswer(q.key, i);
+      optionsEl.appendChild(btn);
+    });
+
+    document.getElementById('btn-back').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.textContent = currentQuestion === total - 1 ? 'See My Freeze →' : 'Next →';
+    nextBtn.className = 'btn-next' + (answers[q.key] !== undefined ? ' enabled' : '');
+  }
+
+  function selectAnswer(key, index) {
+    answers[key] = index;
+    renderQuestion();
+  }
+
+  function nextQuestion() {
+    const q = questions[currentQuestion];
+    if (answers[q.key] === undefined) return;
+
+    if (currentQuestion < questions.length - 1) {
+      currentQuestion++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function prevQuestion() {
+    if (currentQuestion > 0) {
+      currentQuestion--;
+      renderQuestion();
+    }
+  }
+
+  function showResult() {
+    // tally scores
+    const scores = {};
+    questions.forEach(q => {
+      const answerIndex = answers[q.key];
+      if (answerIndex !== undefined) {
+        scores[q.key] = q.answers[answerIndex].score;
+      }
+    });
+
+    const allScores = Object.values(scores);
+    const allSame = allScores.every(s => s === allScores[0]);
+    let topKey;
+
+    if (allSame && allScores[0] === 3) {
+      // every answer was "That's me" — full multi-freeze
+      topKey = 'multifreeze';
+    } else if (allSame && allScores[0] === 0) {
+      // every answer was "Not me" — no freeze detected
+      topKey = 'nofreeze';
+    } else {
+      // normal scoring: find the highest
+      let topScore = -1;
+      Object.keys(scores).forEach(key => {
+        if (scores[key] > topScore) {
+          topScore = scores[key];
+          topKey = key;
+        }
+      });
+
+      // tie-breaker: Visibility Avoidance wins ties (most universal freeze)
+      const highScoreKeys = Object.keys(scores).filter(k => scores[k] === topScore);
+      if (highScoreKeys.length > 1) {
+        if (highScoreKeys.includes('visibility')) {
+          topKey = 'visibility';
+        } else {
+          // fallback: first in question order
+          for (const q of questions) {
+            if (highScoreKeys.includes(q.key)) {
+              topKey = q.key;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    const r = results[topKey];
+    document.getElementById('result-name').textContent = r.name;
+    document.getElementById('result-description').textContent = r.description;
+    document.getElementById('action-text').textContent = r.action;
+
+    showScreen('screen-result');
+  }
+
+  function retakeQuiz() {
+    startQuiz();
+  }
+
+  // ---- INIT ----
+  createParticles();
+</script>
+</body>
+</html>
